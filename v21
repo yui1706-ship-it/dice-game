@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สุ่มลูกเต๋าน้ำเต้าปูปลา</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @keyframes roll {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1.2); }
+            75% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .rolling {
+            animation: roll 2.5s ease-in-out;
+        }
+        
+        .dice {
+            perspective: 200px;
+        }
+        
+        .symbol-icon {
+            width: 50px;
+            height: 50px;
+        }
+    </style>
+</head>
+<body class="min-h-full bg-gradient-to-br from-red-900 via-red-800 to-orange-900 text-white font-sans">
+    <main class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-5xl md:text-7xl font-bold text-yellow-300 mb-4">
+                น้ำเต้าปูปลา
+            </h1>
+            <p class="text-2xl text-yellow-100">สุ่มลูกเต๋าแบบดั้งเดิม</p>
+        </header>
+
+        <!-- ลูกเต๋าและประวัติ -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- ลูกเต๋า -->
+            <div class="lg:col-span-2 bg-blue-600 bg-opacity-80 rounded-xl p-8 text-center">
+                <h2 class="text-3xl font-bold text-yellow-300 mb-8">ลูกเต๋า 3 ลูก</h2>
+                
+                <div class="flex justify-center items-center space-x-8 mb-8">
+                    <div class="dice">
+                        <div id="dice1" class="w-24 h-24 bg-blue-900 rounded-xl flex items-center justify-center text-5xl shadow-2xl border-4 border-blue-700">
+                            🍐
+                        </div>
+                    </div>
+                    <div class="dice">
+                        <div id="dice2" class="w-24 h-24 bg-blue-900 rounded-xl flex items-center justify-center text-5xl shadow-2xl border-4 border-blue-700">
+                            🦀
+                        </div>
+                    </div>
+                    <div class="dice">
+                        <div id="dice3" class="w-24 h-24 bg-blue-900 rounded-xl flex items-center justify-center text-5xl shadow-2xl border-4 border-blue-700">
+                            🐟
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center items-center space-x-4">
+                    <button id="rollBtn" class="bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-4 px-12 rounded-xl text-2xl shadow-lg transform hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+เขย่าลูกเต๋า
+                    </button>
+                    
+                    <button id="resetBtn" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-4 px-6 rounded-xl text-2xl shadow-lg transform hover:scale-105 transition-all duration-200" title="เริ่มเกมใหม่">
+                        🔄
+                    </button>
+                </div>
+            </div>
+
+            <!-- ประวัติผลลัพธ์ -->
+            <div id="historySection" class="bg-green-600 bg-opacity-50 rounded-xl p-6 hidden">
+                <h3 class="text-xl font-bold text-yellow-300 text-center mb-4">ประวัติผลลัพธ์</h3>
+                <div id="historyList" class="space-y-2 max-h-80 overflow-y-auto">
+                    <!-- ประวัติจะแสดงที่นี่ -->
+                </div>
+                <div class="text-center mt-4">
+                    <button id="clearHistory" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg text-sm shadow-lg transform hover:scale-105 transition-all duration-200">
+                        ล้างประวัติ
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ผลลัพธ์ Popup -->
+        <div id="resultPopup" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50 hidden">
+            <div class="bg-gradient-to-br from-blue-800 to-blue-900 rounded-2xl p-8 text-center max-w-md mx-4 shadow-2xl border-4 border-yellow-300">
+                <h2 class="text-4xl font-bold text-yellow-300 mb-6">🎉 ผลลัพธ์ 🎉</h2>
+                <div id="resultDisplay" class="text-7xl mb-6"></div>
+                <div id="resultText" class="text-2xl text-yellow-100 mb-6"></div>
+                <button id="closePopup" class="bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-3 px-8 rounded-xl text-xl shadow-lg transform hover:scale-105 transition-all duration-200">
+                    ปิด
+                </button>
+            </div>
+        </div>
+
+
+
+        <!-- คำอธิบายสัญลักษณ์ -->
+        <div class="bg-black bg-opacity-30 rounded-xl p-6 mt-8">
+            <h3 class="text-2xl font-bold text-yellow-300 text-center mb-6">สัญลักษณ์ในเกม</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="text-center p-4 bg-black bg-opacity-30 rounded-lg">
+                    <div class="text-4xl mb-2">🍐</div>
+                    <div class="text-lg font-semibold">น้ำเต้า</div>
+                </div>
+                <div class="text-center p-4 bg-black bg-opacity-30 rounded-lg">
+                    <div class="text-4xl mb-2">🦀</div>
+                    <div class="text-lg font-semibold">ปู</div>
+                </div>
+                <div class="text-center p-4 bg-black bg-opacity-30 rounded-lg">
+                    <div class="text-4xl mb-2">🐟</div>
+                    <div class="text-lg font-semibold">ปลา</div>
+                </div>
+                <div class="text-center p-4 bg-black bg-opacity-30 rounded-lg">
+                    <div class="text-4xl mb-2">🐓</div>
+                    <div class="text-lg font-semibold">ไก่</div>
+                </div>
+                <div class="text-center p-4 bg-black bg-opacity-30 rounded-lg">
+                    <div class="text-6xl mb-2">🐅</div>
+                    <div class="text-lg font-semibold">เสือ</div>
+                </div>
+                <div class="text-center p-4 bg-black bg-opacity-30 rounded-lg">
+                    <div class="text-4xl mb-2">🦐</div>
+                    <div class="text-lg font-semibold">กุ้ง</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const symbols = ['🍐', '🦀', '🐟', '🐓', '🐅', '🦐'];
+        
+        const names = ['น้ำเต้า', 'ปู', 'ปลา', 'ไก่', 'เสือ', 'กุ้ง'];
+        
+        let isRolling = false;
+        let resultHistory = [];
+
+        const rollBtn = document.getElementById('rollBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultPopup = document.getElementById('resultPopup');
+        const resultDisplayEl = document.getElementById('resultDisplay');
+        const resultTextEl = document.getElementById('resultText');
+        const closePopupBtn = document.getElementById('closePopup');
+        const historySection = document.getElementById('historySection');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistory');
+
+        rollBtn.addEventListener('click', () => {
+            if (isRolling) return;
+
+            isRolling = true;
+            rollBtn.disabled = true;
+            resultPopup.classList.add('hidden');
+
+            // แอนิเมชันเขย่าลูกเต๋า
+            const dices = [document.getElementById('dice1'), document.getElementById('dice2'), document.getElementById('dice3')];
+            dices.forEach(dice => {
+                dice.classList.add('rolling');
+            });
+
+            // เปลี่ยนสัญลักษณ์ระหว่างเขย่า
+            const rollInterval = setInterval(() => {
+                dices.forEach(dice => {
+                    const randomSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+                    dice.textContent = randomSymbol;
+                });
+            }, 100);
+
+            setTimeout(() => {
+                clearInterval(rollInterval);
+                
+                // สุ่มผลลัพธ์สุดท้าย
+                const results = [];
+                const resultSymbols = [];
+                const resultNames = [];
+
+                for (let i = 0; i < 3; i++) {
+                    const randomIndex = Math.floor(Math.random() * 6);
+                    results.push(randomIndex);
+                    resultSymbols.push(symbols[randomIndex]);
+                    resultNames.push(names[randomIndex]);
+                    
+                    dices[i].textContent = symbols[randomIndex];
+                    dices[i].classList.remove('rolling');
+                }
+
+                // แสดงผลลัพธ์
+                showResult(resultSymbols, resultNames);
+                
+                // เพิ่มลงประวัติ
+                addToHistory(resultSymbols, resultNames);
+                
+                isRolling = false;
+                rollBtn.disabled = false;
+
+            }, 2500);
+        });
+
+        function showResult(symbols, names) {
+            resultDisplayEl.textContent = symbols.join(' ');
+            resultTextEl.textContent = names.join(' • ');
+            resultPopup.classList.remove('hidden');
+        }
+
+        function addToHistory(symbols, names) {
+            const timestamp = new Date().toLocaleTimeString('th-TH', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            
+            const historyItem = {
+                symbols: symbols,
+                names: names,
+                time: timestamp
+            };
+            
+            resultHistory.unshift(historyItem); // เพิ่มที่ด้านบน
+            
+            // เก็บแค่ 15 รายการล่าสุด
+            if (resultHistory.length > 15) {
+                resultHistory = resultHistory.slice(0, 15);
+            }
+            
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            if (resultHistory.length === 0) {
+                historySection.classList.add('hidden');
+                return;
+            }
+            
+            historySection.classList.remove('hidden');
+            
+            historyList.innerHTML = resultHistory.map((item, index) => `
+                <div class="bg-black bg-opacity-30 rounded-lg p-2 text-center">
+                    <div class="text-sm text-gray-300 mb-1">#${resultHistory.length - index}</div>
+                    <div class="text-xl mb-1">${item.symbols.join(' ')}</div>
+                    <div class="text-xs text-yellow-100 mb-1">${item.names.join(' • ')}</div>
+                    <div class="text-xs text-gray-400">${item.time}</div>
+                </div>
+            `).join('');
+        }
+
+        // ปิด popup เมื่อคลิกปุ่มปิด
+        closePopupBtn.addEventListener('click', () => {
+            resultPopup.classList.add('hidden');
+        });
+
+        // ปิด popup เมื่อคลิกพื้นหลัง
+        resultPopup.addEventListener('click', (e) => {
+            if (e.target === resultPopup) {
+                resultPopup.classList.add('hidden');
+            }
+        });
+
+        // ฟังก์ชัน reset เกม
+        function resetGame() {
+            resultHistory = [];
+            historySection.classList.add('hidden');
+            
+            // Reset ลูกเต๋ากลับไปเป็นเครื่องหมายคำถาม
+            document.getElementById('dice1').textContent = '❓';
+            document.getElementById('dice2').textContent = '❓';
+            document.getElementById('dice3').textContent = '❓';
+            
+            // ปิด popup ถ้าเปิดอยู่
+            resultPopup.classList.add('hidden');
+            
+            // Reset สถานะปุ่ม
+            isRolling = false;
+            rollBtn.disabled = false;
+        }
+
+        // ปุ่ม reset เกม
+        resetBtn.addEventListener('click', resetGame);
+
+        // ล้างประวัติและ reset เกม
+        clearHistoryBtn.addEventListener('click', resetGame);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9953cece13ea5066',t:'MTc2MTU4NTAzNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
